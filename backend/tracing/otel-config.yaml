@@ -1,0 +1,54 @@
+receivers:
+  otlp:
+    protocols:
+      grpc:
+      http:
+
+exporters:
+  jaeger:
+    endpoint: "http://localhost:14250"
+    tls:
+      insecure: true
+
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      exporters: [jaeger]
+
+instrumentation:
+  spans:
+    - name: "POST /api/foreign-income"
+      service: "Consultant API Gateway"
+      kind: SERVER
+      attributes:
+        http.method: POST
+        http.route: /api/foreign-income
+        segment: individual_expat
+      children:
+        - name: "Review Foreign Income"
+          service: "Audit-Service"
+          kind: INTERNAL
+          children:
+            - name: "Insert ForeignIncomeEntry"
+              service: "Audit-Service"
+              kind: INTERNAL
+              children:
+                - name: "Audit Log Async"
+                  service: "Compliance-Service"
+                  kind: CONSUMER
+                  children:
+                    - name: "Trigger Shield Activation"
+                      service: "Compliance-Service"
+                      kind: INTERNAL
+                      children:
+                        - name: "DB Update"
+                          service: "Shield-Service"
+                          kind: INTERNAL
+                          children:
+                            - name: "Activate PrescriptionShield"
+                              service: "Shield-Service"
+                              kind: INTERNAL
+                              attributes:
+                                period: "2026-2028"
+                                expiry_date: "2028-12-31"

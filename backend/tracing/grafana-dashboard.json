@@ -1,0 +1,27 @@
+{
+  "dashboard": {
+    "id": null,
+    "title": "Expat Compliance Tracing",
+    "tags": ["otel", "tracing", "compliance"],
+    "timezone": "browser",
+    "panels": [
+      {
+        "type": "traces",
+        "title": "Compliance Workflow Waterfall",
+        "datasource": "Tempo",
+        "targets": [
+          {
+            "query": "service.name=Consultant API Gateway OR Audit-Service OR Compliance-Service OR Shield-Service"
+          }
+        ],
+        "options": {
+          "showSpanBar": true,
+          "showTimeline": true,
+          "showServiceMap": true
+        }
+      }
+    ],
+    "schemaVersion": 36,
+    "version": 1
+  }
+}
