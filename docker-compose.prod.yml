@@ -1,0 +1,66 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: tg-db-prod
+    restart: always
+    environment:
+      POSTGRES_DB: taxguardian_prod
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - tg-network
+
+  backend:
+    image: silomathe72/taxguardian-backend:latest
+    container_name: tg-backend-prod
+    restart: always
+    environment:
+      DATABASE_URL: postgresql://${DB_USER}:${DB_PASSWORD}@db:5432/taxguardian_prod
+      SARS_API_URL: https://api.sars.gov.za/gateway
+      JWT_SECRET: ${JWT_SECRET}
+    volumes:
+      - ./backend/storage/reports:/app/storage/reports   # Persistent PDFs
+      - ./backend/certs:/app/certs:ro                   # Read-only SARS Certs
+    depends_on:
+      - db
+    networks:
+      - tg-network
+    ports:
+      - "5000:5000"
+
+  grafana:
+    image: silomathe72/taxguardian-grafana:latest
+    container_name: tg-grafana-prod
+    restart: always
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_PATHS_PROVISIONING=/etc/grafana/provisioning
+    ports:
+      - "3001:3000"
+    networks:
+      - tg-network
+
+  otel-collector:
+    image: otel/opentelemetry-collector:latest
+    container_name: tg-otel-prod
+    restart: always
+    volumes:
+      - ./backend/tracing/otel-config.yaml:/etc/otelcol/config.yaml
+    command: ["--config=/etc/otelcol/config.yaml"]
+    ports:
+      - "4317:4317"
+      - "4318:4318"
+      - "14250:14250"
+      - "14268:14268"
+    networks:
+      - tg-network
+
+networks:
+  tg-network:
+    driver: bridge
+
+volumes:
+  pgdata:
