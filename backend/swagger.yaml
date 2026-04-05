@@ -1,0 +1,140 @@
+openapi: 3.0.0
+info:
+  title: TaxGuardian ZA Backend API
+  version: 1.0.0
+  description: |
+    API documentation for TaxGuardian ZA backend.
+    RBAC enforced: Admin, Consultant, Auditor roles.
+
+    © 2026 Zuzakami (Pty) Ltd. All rights reserved.
+    Proprietary application – internal and authorized partner use only.
+    See NOTICE file for details.
+  x-logo:
+    url: "https://your-static-assets/taxguardian-za-logo.png"
+    altText: "TaxGuardian ZA Logo"
+
+servers:
+  - url: http://localhost:3000/api/v1
+    description: Local development server
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  responses:
+    UnauthorizedError:
+      description: JWT is missing or invalid
+    ForbiddenError:
+      description: User role not authorized
+
+  schemas:
+    SuccessResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        result:
+          type: object
+
+security:
+  - bearerAuth: []
+
+paths:
+  /vat/{id}:
+    get:
+      summary: Vet VAT compliance
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: VAT compliance vetted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessResponse'
+      x-roles: [Admin]
+
+  /vat:
+    get:
+      summary: List VAT entities
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: VAT entities listed
+      x-roles: [Consultant]
+
+  /paye/{id}:
+    get:
+      summary: Vet PAYE compliance
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: PAYE compliance vetted
+      x-roles: [Admin]
+
+  /audit/{id}:
+    post:
+      summary: Record audit action
+      x-roles: [Admin]
+    get:
+      summary: List audit trail
+      x-roles: [Auditor]
+
+  /recovery/{id}:
+    post:
+      summary: Initiate recovery
+      x-roles: [Consultant]
+
+  /defender/{id}:
+    post:
+      summary: Initiate defense
+      x-roles: [Admin]
+    get:
+      summary: List defense cases
+      x-roles: [Admin, Auditor]
+
+  /entity:
+    post:
+      summary: Create entity
+      x-roles: [Consultant]
+    get:
+      summary: List entities
+      x-roles: [Consultant]
+
+  /intelligence/{id}:
+    get:
+      summary: View intelligence dashboard
+      x-roles: [Consultant]
+
+  /intelligence:
+    get:
+      summary: List intelligence insights
+      x-roles: [Consultant]
+
+  /prescription/{id}:
+    post:
+      summary: Create prescription
+      x-roles: [Consultant]
+    get:
+      summary: Check prescription
+      x-roles: [Admin, Consultant, Auditor]
+
+  /prescription:
+    get:
+      summary: List prescriptions
+      x-roles: [Admin, Consultant, Auditor]
+
+  /quotation/{id}:
+    post:
+      summary: Create quotation
+      x-roles: [Admin]
+    get:
+      summary: List quotations
+      x-roles: [Admin]
+
+  /invoice/{id}:
+    get:
+      summary: Calculate invoice fee logic
+      x-roles: [Admin]
