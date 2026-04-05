@@ -10,7 +10,7 @@ info:
     Proprietary application – internal and authorized partner use only.
     See NOTICE file for details.
   x-logo:
-    url: "https://your-static-assets/taxguardian-za-logo.png"
+    url: "/assets/taxguardian-za-logo.png"
     altText: "TaxGuardian ZA Logo"
 
 servers:
